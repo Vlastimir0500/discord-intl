@@ -149,6 +149,12 @@ mod markdown {
     }
 
     #[test]
+    fn claim_line_break() {
+        for input in ["one\\\ntwo", "one  \ntwo"] {
+            harness::assert_ast(r#"["one",[8,"$br"],"two"]"#, &harness::parse_and_compile(input, false));
+        }
+    }
+    #[test]
     fn emphasis() {
         let input = "*hello*";
         let expected = r#"[[8,"$i",["hello"]]]"#;
