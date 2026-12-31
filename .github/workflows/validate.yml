@@ -1,0 +1,14 @@
+name: validate
+on: {push: {branches: ['validate/rs-**']}}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy: {fail-fast: false, matrix: {src: [upstream, fixed]}}
+    steps:
+      - uses: actions/checkout@v5
+      - if: matrix.src == 'upstream'
+        run: git fetch --depth=1 origin main && git checkout FETCH_HEAD -- crates/discord_intl_markdown/src
+      - run: cargo --version && cargo test -p discord_intl_markdown --no-fail-fast
+      - if: always() && matrix.src == 'fixed'
+        run: cargo test -p discord_intl_validator -p discord_intl_database_exporter -p discord_intl_message_utils --no-fail-fast; cargo fmt --all --check
